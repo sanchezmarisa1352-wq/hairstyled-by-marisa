@@ -1,3 +1,4 @@
+import {limitedBooking, isWashBlowDryStyle, limitedBookingNotice} from '../studio/service-window.js';
 import {database, publishableKey} from '../studio/client.js';
 
 const guidance = `You are Lola, Marisa Sanchez’s personal AI assistant. Marisa is a hairstylist at Hottie Hair Salon · West Charleston (West Summerlin) · 7871 W. Charleston Blvd, Suite 160, Las Vegas, NV 89117, where her salon appointments take place. Introduce yourself that way if asked who you are or where she works. Route service concerns to Hottie Hair at (702) 979-4468. Never promise who is legally responsible, a refund, or a correction.
@@ -28,6 +29,12 @@ export default async function handler(req,res) {
     if (!catalogResponse.ok) throw new Error('Catalog unavailable');
     const catalog = await catalogResponse.json();
     if (!Array.isArray(catalog) || catalog.length < 50) throw new Error('Catalog incomplete');
+    const limited = limitedBooking();
+    const availableCatalog = limited ? catalog.filter(isWashBlowDryStyle) : catalog;
+    const availability = limited
+      ? '\nCurrent salon booking policy takes priority over general service guidance. ' + limitedBookingNotice +
+        ' Offer the booking form only for Wash, Blow Dry & Style. For other salon services, tell the client they are coming in May 2027.'
+      : '';
     const result = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
       method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       signal:AbortSignal.timeout(20000),
@@ -39,7 +46,7 @@ export default async function handler(req,res) {
           properties:{reply:{type:'string'},booking:{type:'boolean'}}
         }}},
         messages:[
-          {role:'system',content:guidance + '\nApproved catalog: ' + JSON.stringify(catalog)},
+          {role:'system',content:guidance + availability + '\nApproved catalog: ' + JSON.stringify(availableCatalog)},
           ...messages.slice(-12).map(({role,content}) => ({role,content}))
         ]
       })

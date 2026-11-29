@@ -1,3 +1,5 @@
+import {picks} from './booking-selection.js';
+import './service-window-banner.js';
 import {appointmentControls, localDay} from './client.js';
 
 const $ = id => document.getElementById(id);

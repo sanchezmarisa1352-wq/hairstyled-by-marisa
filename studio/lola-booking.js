@@ -1,3 +1,4 @@
+import {limitedBooking, isWashBlowDryStyle, limitedBookingNotice} from './service-window.js';
 import {appointmentControls, localDay, publicData} from './client.js';
 
 const chat = document.getElementById('hairchat');
@@ -13,6 +14,7 @@ panel.style.cssText = 'max-width:100%;width:100%';
 panel.innerHTML = `
   <strong>Request an appointment with Marisa at Hottie Hair</strong>
   <p>West Charleston · 7871 W. Charleston Blvd, Suite 160, Las Vegas, NV 89117. Prices are estimates and may go up or down after consultation. Marisa will review your final quote before service begins.</p>
+  ${limitedBooking() ? `<p>${limitedBookingNotice}</p>` : ''}
   <label>Service <select id="lola-service" required><option value="">Loading services…</option></select></label>
   <label>Date <input id="lola-date" type="date" required></label>
   <label>Start time, Pacific <select id="lola-time" disabled><option value="">Choose a service and date</option></select></label>
@@ -65,6 +67,7 @@ async function open() {
     service.replaceChildren(new Option('Choose a service',''));
     const groups = new Map();
     for (const item of catalog) {
+      if (limitedBooking() && !isWashBlowDryStyle(item)) continue;
       if (item.category.startsWith('Hair only') || item.category === 'Color Add-Ons' ||
           item.pricing_unit?.startsWith('Hair from ')) continue;
       if (!groups.has(item.category)) {
