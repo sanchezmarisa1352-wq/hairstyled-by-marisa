@@ -13,7 +13,7 @@ const business = setupBusiness(db);
 const academy = setupAcademy(db);
 const colorAcademy = setupColorAcademy($('color-app'));
 const colorConsult = setupColorConsult(db,$('color-consult-app'));
-const classroomRoutes = {wig:['academy',academy],color:['color-academy',colorAcademy],consult:['color-consult',colorConsult]};
+const classroomRoutes = {academy:['academy-menu'],wig:['academy',academy],color:['color-academy',colorAcademy],consult:['color-consult',colorConsult]};
 const requestedClassroom = new URLSearchParams(location.search).get('classroom') ||
   (location.hash === '#academy' ? 'wig' : '');
 const classroomName = Object.hasOwn(classroomRoutes,requestedClassroom) ? requestedClassroom : '';
@@ -137,7 +137,7 @@ async function show(user) {
   $('login').hidden = data === true;
   $('dash').hidden = data !== true;
   if (data === true) {
-    if (classroom) classroom[1].activate(user.id);
+    if (classroom) classroom[1]?.activate(user.id);
     else await Promise.all([load(), business.refresh()]);
   }
   else {
@@ -145,7 +145,7 @@ async function show(user) {
     rows = [];
     clearPrivateTools();
     business.clear();
-    classroom?.[1].clear();
+    classroom?.[1]?.clear();
     $('requests').replaceChildren();
     $('calendar').replaceChildren();
     if (user) message(error ? 'Could not verify admin access.' : 'This account does not have admin access.');

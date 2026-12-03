@@ -30,13 +30,20 @@ export function lessonReader(paragraphs) {
   player.className = 'lesson-reader';
   player.setAttribute('aria-label','Lesson read aloud');
   const engine = window.speechSynthesis;
+  const play = Object.assign(document.createElement('button'),{
+    type:'button',textContent:'Read chapter aloud',className:'lesson-reader-play'
+  });
   if (!engine || !window.SpeechSynthesisUtterance) {
-    player.textContent = 'Read aloud is unavailable in this browser.';
+    const message = document.createElement('span');
+    message.setAttribute('role','status');
+    play.onclick = () => {
+      message.textContent = 'This browser cannot play chapter audio. Open the classroom in Safari or use your device’s screen-reading feature.';
+    };
+    player.append(play,message);
     return player;
   }
   const title = document.createElement('strong');
-  title.textContent = 'Listen to this lesson';
-  const play = Object.assign(document.createElement('button'),{type:'button',textContent:'Read aloud'});
+  title.textContent = 'Chapter audio';
   const stop = Object.assign(document.createElement('button'),{type:'button',textContent:'Stop',disabled:true});
   const speed = document.createElement('select');
   speed.setAttribute('aria-label','Reading speed');
@@ -61,7 +68,7 @@ export function lessonReader(paragraphs) {
       engine.cancel();
       if (engine.paused) engine.resume();
     }
-    play.textContent = 'Read aloud';
+    play.textContent = 'Read chapter aloud';
     stop.disabled = true;
     status.textContent = message;
   }
@@ -81,7 +88,7 @@ export function lessonReader(paragraphs) {
       speakNext(id);
     };
     utterance.onerror = () => {
-      if (id === token && currentUtterance === utterance) reset('Audio stopped. Tap Read aloud to try again.');
+      if (id === token && currentUtterance === utterance) reset('Audio stopped. Tap Read chapter aloud to try again.');
     };
     engine.speak(utterance);
   }

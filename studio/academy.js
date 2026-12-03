@@ -224,7 +224,7 @@ export function setupAcademy(db) {
       const [feature,objective,first,second,third,steps,standard]=reading;
       const banner=make('header',null,'academy-chapter-header');
       const label='Module '+(unit(i)+1)+' · Chapter '+(i+1)+' of '+chapters.length;
-      banner.append(make('p',label,'academy-kicker'),heading(title),p(objective));
+      banner.append(make('p',label,'academy-kicker'),heading(title));
       const jump=make('div',null,'academy-chapter-links');
       const destinations = [['Lesson','lesson'],['Bench lab','lab'],['Techniques','techniques']];
       const lessonVideos=videos.filter(([chapter]) => chapter===i);
@@ -236,7 +236,7 @@ export function setupAcademy(db) {
         destination.scrollIntoView({block:'start'});
       })));
       jump.append(action('Chapter test',test));
-      banner.append(lessonReader([title,objective,feature,...[first,second,third].flatMap((body,index)=>[readingHeads[index],body]),'At the workbench',...steps.split('\n'), 'How to assess your work',standard]),jump);
+      banner.append(lessonReader([title,objective,feature,...[first,second,third].flatMap((body,index)=>[readingHeads[index],body]),'At the workbench',...steps.split('\n'), 'How to assess your work',standard]),p(objective),jump);
       lesson.replaceChildren(banner);
 
       const section=(label,name,style)=>{

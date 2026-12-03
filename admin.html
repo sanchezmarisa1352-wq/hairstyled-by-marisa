@@ -143,6 +143,8 @@ details[open] > summary { margin-bottom: 10px; }
   </section>
   <div id="dash" hidden>
     <nav class="nav" aria-label="Studio dashboard">
+      <a class="academy-entry" href="/admin.html?classroom=academy">Academy</a>
+      <a class="academy-entry" href="/admin.html?classroom=consult">Consultation &amp; Plan</a>
       <a href="#schedule">Calendar</a>
       <a href="#appointments">Requests</a>
       <a href="#earnings">Earnings</a>
@@ -151,13 +153,18 @@ details[open] > summary { margin-bottom: 10px; }
       <a href="#clients">Clients</a>
       <a href="#account">Account</a>
     </nav>
-    <nav class="studio-classrooms" aria-label="Studio classrooms">
-      <a href="/admin.html?classroom=wig">Enter Wig Academy <span aria-hidden="true">↗</span></a>
-      <a href="/admin.html?classroom=color">Enter Color Academy <span aria-hidden="true">↗</span></a>
-      <a href="/admin.html?classroom=consult">Consultation &amp; Plan <span aria-hidden="true">↗</span></a>
-    </nav>
+    <section id="academy-menu" class="studio-classroom color-studio" aria-labelledby="academy-menu-title" hidden>
+      <div class="classroom-back"><a href="/admin.html">← Studio HQ</a></div>
+      <header class="color-hero color-consult-hero">
+        <div><p>Hairstyled by Marisa</p><h2 id="academy-menu-title">The <em>Academy</em></h2><p>Choose a classroom to continue your lessons.</p></div>
+      </header>
+      <nav class="academy-doors" aria-label="Academy classrooms">
+        <a href="/admin.html?classroom=wig"><strong>Wig Academy</strong><span>Wigmaking, customization and installation</span></a>
+        <a href="/admin.html?classroom=color"><strong>Color Academy</strong><span>Redken, Schwarzkopf Professional, Milbon and the Hair Bible</span></a>
+      </nav>
+    </section>
     <section id="academy" class="panel business studio-classroom" aria-labelledby="academy-title" hidden>
-<div class="classroom-back"><a href="/admin.html">← Studio HQ</a><a href="/admin.html?classroom=color">Color Academy ↗</a></div>
+<div class="classroom-back"><a href="/admin.html?classroom=academy">← Academy</a><a href="/admin.html">Studio HQ</a></div>
 <header class="academy-banner">
   <img class="academy-hero-photo" src="/studio/academy-atelier.jpg" alt="">
   <div class="academy-banner-content">
@@ -170,9 +177,8 @@ details[open] > summary { margin-bottom: 10px; }
 <div id="academy-app"></div>
 </section>
     <section id="color-academy" class="studio-classroom color-studio" aria-labelledby="color-title" hidden>
-      <div class="classroom-back"><a href="/admin.html">← Studio HQ</a><a href="/admin.html?classroom=consult">Consultation &amp; Plan ↗</a></div>
+      <div class="classroom-back"><a href="/admin.html?classroom=academy">← Academy</a><a href="/admin.html?classroom=consult">Consultation &amp; Plan ↗</a></div>
       <header class="color-hero">
-        <img src="/studio/color-atelier.jpg" alt="">
         <div><p>Hairstyled by Marisa</p><h2 id="color-title">The Color <em>Academy</em></h2><p>Redken · Schwarzkopf Professional · Milbon</p></div>
       </header>
       <div id="color-app"></div>

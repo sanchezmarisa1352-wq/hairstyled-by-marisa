@@ -1,13 +1,4 @@
 #dash[data-classroom] > :not(.studio-classroom) {display:none;}
-.studio-classrooms {
-  display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px;
-}
-.studio-classrooms a {
-  min-height:44px;display:inline-flex;align-items:center;gap:.55em;border:1px solid #975870;
-  border-radius:9px;padding:9px 13px;color:#ffe5ee;background:#362034;text-decoration:none;font-weight:650;
-}
-.studio-classrooms a:hover {background:#5d2f4d;}
-.studio-classrooms a:last-child {color:#341728;background:#fac0d7;border-color:#fac0d7;}
 .classroom-back {
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   padding:8px 0 13px;font-weight:650;font-size:.92rem;
@@ -18,8 +9,7 @@
   --color-serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
   min-inline-size:0;color:#fff0f5;
 }
-.color-studio :is(a,button,summary,input,select,textarea):focus-visible,
-.studio-classrooms a:focus-visible {outline:2px solid #ffe6a9;outline-offset:3px;}
+.color-studio :is(a,button,summary,input,select,textarea):focus-visible {outline:2px solid #ffe6a9;outline-offset:3px;}
 .color-studio a {color:var(--rose);text-underline-offset:4px;}
 .color-studio h3,.color-studio h4,.color-studio h5 {line-height:1.15;margin:0 0 10px;}
 .color-studio h3 {font:400 clamp(1.85rem,5vw,3.45rem)/1.1 var(--color-serif);}
@@ -128,9 +118,6 @@
   .color-hero::before {background:linear-gradient(90deg,#230e1fe5,#260c1d55 85%);}
   .color-tabs {gap:6px;}
   .color-tabs button {padding-inline:9px;font-size:.9rem;}
-  .studio-classrooms {display:grid;grid-template-columns:1fr 1fr;}
-  .studio-classrooms a {font-size:.9rem;justify-content:space-between;}
-  .studio-classrooms a:last-child {grid-column:1/-1;}
 }
 .lesson-reader {
   display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 4px;padding:9px 0;
@@ -155,14 +142,50 @@
 .color-recipe-photo > summary::after {content:'+';color:var(--rose);font-size:1.25rem;}
 .color-recipe-photo[open] > summary::after {content:'−';}
 .color-recipe-photo[open] > summary {margin-bottom:16px;}
-.color-recipe-photo img {
-  width:100%;
-  height:auto;
+.color-recipe-images {
+  display:flex;
   aspect-ratio:1;
-  display:block;
-  object-fit:cover;
+  overflow:hidden;
   background:#372239;
   border-radius:9px;
 }
+.color-recipe-images img {
+  width:0;
+  min-width:0;
+  flex:1 1 0;
+  height:100%;
+  object-fit:cover;
+  object-position:center 34%;
+}
 .color-recipe-label .color-label {display:block;line-height:1.35;}
 .color-recipe-photo summary strong {font-size:clamp(1.13rem,3.9vw,1.45rem);}
+
+.academy-doors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0;}
+.academy-doors a {
+  display:grid;gap:8px;align-content:start;padding:20px;border:1px solid #975870;
+  border-radius:12px;background:#352032;color:#ffe5ee;text-decoration:none;
+}
+.academy-doors a:hover {background:#542e48;}
+.academy-doors strong {font:400 clamp(1.45rem,4.5vw,2.2rem)/1.1 var(--color-serif);}
+.academy-doors span {font-size:.95rem;}
+#academy .lesson-reader .lesson-reader-play,.color-studio .lesson-reader .lesson-reader-play {
+  border-color:#ffc6de;background:#ffc6de;color:#361724;font-weight:750;
+}
+@media(max-width:650px) {.academy-doors {grid-template-columns:1fr;}}
+
+.color-question {
+  margin:0 0 12px;padding:14px;border:1px solid var(--rose-line);
+  border-radius:11px;background:#241629;min-width:0;
+}
+.color-question h5 {margin:10px 0 5px;color:var(--rose-muted);}
+.color-choice-group {border:0;padding:0;margin:0 0 7px;min-inline-size:0;}
+.color-choice-group legend {padding:0;font-size:.88rem;color:var(--rose-muted);}
+.color-choice-chips {display:flex;gap:5px;flex-wrap:wrap;}
+.color-studio .color-choice-chips button {font-size:.88rem;border-radius:24px;padding:7px 11px;}
+.color-zone-pickers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.color-question-note {margin:7px 0;}
+.color-question-note summary {cursor:pointer;color:var(--rose);font-size:.88rem;}
+.color-question-note .color-field {margin-top:8px;}
+.color-more-questions {margin:12px 0;}
+.color-more-questions > summary {padding:10px;background:#352239;border-radius:8px;}
+.color-more-questions > .color-question {margin-top:8px;}
