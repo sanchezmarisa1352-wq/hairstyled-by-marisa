@@ -274,7 +274,9 @@
     background:linear-gradient(90deg,#1d0b19e8,#1d0b1955 77%),linear-gradient(0deg,#1d0b19b5,transparent 60%);
   }
   #academy .academy-overview,#academy .academy-modules {grid-template-columns:1fr;}
-  #academy .academy-menu-options {left:0;right:auto;}
+  #academy .academy-nav {position:relative;}
+  #academy .academy-menu {position:static;}
+  #academy .academy-menu-options {top:100%;left:auto;right:0;}
   #academy .academy-menu summary {font-size:.88rem;padding-inline:9px;}
   #academy .academy-nav {margin-bottom:16px;}
 }

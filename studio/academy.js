@@ -70,7 +70,7 @@ export function setupAcademy(db) {
 
   function updateProgress() {
     const passed = chapters.filter((_,i) => eligible(state.scores['ch-'+i])).length;
-    progress.textContent = state.read.length+' of 30 chapters read · '+passed+' tests passed';
+    progress.textContent = state.read.length+' of 30 chapters read · '+passed+(passed===1?' test passed':' tests passed');
     bar.value = state.read.length;
   }
   function save() {
