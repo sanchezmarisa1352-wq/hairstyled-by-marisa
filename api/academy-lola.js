@@ -36,6 +36,7 @@ export default async function handler(req,res) {
       'Follow manufacturer instructions. Do not invent chemical formulas, timings or skin-contact guidance. Refer health concerns to appropriate clinicians.',
       'Use plain text, concise paragraphs and the following course context.',
       lesson.title,
+      ...lesson.reading,
       ...lesson.topics.map(topic=>topic.join(' • '))
     ].join('\n');
     const upstream = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{

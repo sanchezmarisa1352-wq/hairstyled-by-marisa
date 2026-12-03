@@ -41,20 +41,32 @@ const eligible = score => !!score && score.correct / score.total >= .8;
 
 export function setupAcademy(db) {
   const root = document.getElementById('academy-app');
-  const progress = document.getElementById('academy-progress');
-  const bar = document.getElementById('academy-bar');
+  const progress = make('p');
+  progress.setAttribute('role','status');
+  const bar = Object.assign(make('progress'),{max:30,value:0});
+  bar.setAttribute('aria-label','Textbook progress');
   const nav = make('nav',null,'academy-nav');
   nav.setAttribute('aria-label','Wig Academy');
   const panel = make('div',null,'academy-workspace');
   const status = make('p',null,'academy-muted');
   status.setAttribute('role','status');
   let key, state, account, epoch = 0, activeChapter = 0, chat = [];
-  const views = {'Textbook':textbook,'Video studio':videoStudio,'Exams':assessments,'Study games':study,
-    'Client simulator':simulator,'Practical labs':labs,'Ask Lola':instructor,'Notebook':notebook,
-    'Gradebook':gradebook,'Student kit':supplies};
-  const tabs = Object.keys(views).map(name => action(name,() => show(name)));
-  nav.append(...tabs);
+  const views = {'Classroom':classroom,'Textbook':textbook,'Video studio':videoStudio,'Exams':assessments,
+    'Study games':study,'Client simulator':simulator,'Practical labs':labs,'Ask Lola':instructor,
+    'Notebook':notebook,'Gradebook':gradebook,'Student kit':supplies};
+  const primary = ['Classroom','Textbook','Practical labs','Ask Lola'];
+  const menu=make('details',null,'academy-menu');
+  const more=make('summary','Study tools');
+  const menuButtons=make('div',null,'academy-menu-options');
+  menu.append(more,menuButtons);
+  const tabs = Object.keys(views).map(name => {
+    const tab=action(name,() => {menu.open=false;show(name,true);});
+    (primary.includes(name) ? nav : menuButtons).append(tab);
+    return tab;
+  });
+  nav.append(menu);
   root.append(nav,panel,status);
+  panel.tabIndex=-1;
 
   function updateProgress() {
     const passed = chapters.filter((_,i) => eligible(state.scores['ch-'+i])).length;
@@ -66,13 +78,14 @@ export function setupAcademy(db) {
     catch { status.textContent = 'This browser could not save your progress. Check device storage or privacy settings.'; }
     updateProgress();
   }
-  function show(name) {
+  function show(name, focus = false) {
     if (!account) return;
     epoch++;
     photoCleanups.splice(0).forEach(clean => clean());
     panel.replaceChildren();
     tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.textContent === name)));
     views[name]();
+    if (focus) { panel.focus({preventScroll:true}); panel.scrollIntoView({block:'start'}); }
   }
   function activate(userId) {
     if (account === userId) return;
@@ -80,11 +93,11 @@ export function setupAcademy(db) {
     key = 'wig-academy-v2:'+userId;
     const starter = read('wig-academy-starter-v1');
     state = {read:[],scores:{},notes:starter.notes || '',kit:[],starterCount:starter.done?.length || 0,
-      clients:[],labs:{},mastered:[],bestRun:0,bookmark:0,starterKit:starter.kit?.length || 0,...read(key)};
+      clients:[],labs:{},bench:{},mastered:[],bestRun:0,bookmark:0,starterKit:starter.kit?.length || 0,...read(key)};
     activeChapter = state.bookmark;
     chat = [];
     updateProgress();
-    show('Textbook');
+    show('Classroom');
   }
   function clear() {
     epoch++;
@@ -97,6 +110,48 @@ export function setupAcademy(db) {
     bar.value = 0;
     status.textContent = '';
   }
+  function classroom() {
+    const overview=make('section',null,'academy-overview');
+    const current=chapters[activeChapter];
+    const title=make('div');
+    title.append(heading('Student classroom'),p('Study the technique, practice it at the bench, then test what you can explain.'));
+    const meter=make('div',null,'academy-meter');
+    meter.append(progress,bar);
+    overview.append(title,meter);
+    const resume=make('div',null,'academy-resume');
+    const summary=make('div');
+    summary.append(make('p','Chapter '+(activeChapter+1),'academy-kicker'),make('h4',current.title),p(current.reading[1]));
+    resume.append(summary,action(state.read.length || activeChapter ? 'Continue reading' : 'Start Chapter 1',() => show('Textbook',true)));
+    const modules=make('div',null,'academy-modules');
+    const descriptions=[
+      'Wig history, cap types, fiber, lace, quality control and consultations.',
+      'Natural-hair prep, cornrows, braid-downs, cap mapping and lace customization.',
+      'Sewing, ventilation, retention, installation, removal and troubleshooting.',
+      'Color chemistry, creative design, cutting, repairs, hair replacement and the capstone.'
+    ];
+    units.forEach((title,group)=>{
+      const list=chapters.map((chapter,index)=>({chapter,index})).filter(({index})=>unit(index)===group);
+      const card=make('details',null,'academy-module');
+      const summary=make('summary');
+      const complete=list.filter(({index})=>state.read.includes(index)).length;
+      summary.append(make('span','Module '+(group+1)+' · '+complete+'/'+list.length+' read','academy-kicker'),
+        make('strong',title),make('span',descriptions[group],'academy-module-description'));
+      const chapterList=make('div',null,'academy-module-list');
+      list.forEach(({chapter,index})=> {
+        const button=action((index+1)+'. '+chapter.title+(state.read.includes(index)?' ✓':''),()=>{
+          activeChapter=index;
+          state.bookmark=index;
+          save();
+          show('Textbook',true);
+        });
+        chapterList.append(button);
+      });
+      card.append(summary,chapterList);
+      modules.append(card);
+    });
+    panel.append(overview,resume,make('h4','Course modules','academy-module-heading'),modules);
+  }
+
   function videoCard([,title,id,task]) {
     const card = make('article',null,'academy-card');
     const open = action('Play lesson',() => {
@@ -132,13 +187,20 @@ export function setupAcademy(db) {
       });
       select.append(options);
     }
-    index.append(heading('Textbook'),select);
+    const picker=make('label','Jump to a chapter','academy-chapter-picker');
+    picker.append(select);
+    index.append(picker);
     units.forEach((title, group) => {
       const details = make('details');
       details.open = unit(activeChapter) === group;
+      details.dataset.group=String(group);
       details.append(make('summary',title));
       chapters.forEach((chapter,i) => {
-        if (unit(i) === group) details.append(action((i+1)+'. '+chapter.title,() => open(i,true)));
+        if (unit(i) === group) {
+          const button=action((i+1)+'. '+chapter.title,() => open(i,true));
+          button.dataset.chapter=String(i);
+          details.append(button);
+        }
       });
       index.append(details);
     });
@@ -147,16 +209,104 @@ export function setupAcademy(db) {
       activeChapter = i;
       state.bookmark = i;
       select.value = String(i);
-      const {title,topics,sources,caseStudy} = chapters[i];
-      lesson.replaceChildren(make('p','CHAPTER '+String(i+1).padStart(2,'0')+' / 30','academy-kicker'),heading(title));
-      for (const [term, explanation, practice] of topics) {
-        const section = make('section',null,'academy-topic');
-        section.append(make('h4',term),p(explanation),make('p',practice,'academy-practice'));
-        lesson.append(section);
+      index.querySelectorAll('[data-chapter]').forEach(button=>{
+        if (Number(button.dataset.chapter)===i) button.setAttribute('aria-current','true');
+        else button.removeAttribute('aria-current');
+      });
+      index.querySelectorAll('details').forEach(details=>{
+        if (Number(details.dataset.group)===unit(i)) details.open=true;
+      });
+      const {title,topics,sources,caseStudy,reading,readingHeads,comparison} = chapters[i];
+      const [feature,objective,first,second,third,steps,standard]=reading;
+      const banner=make('header',null,'academy-chapter-header');
+      const label='Module '+(unit(i)+1)+' · Chapter '+(i+1)+' of '+chapters.length;
+      banner.append(make('p',label,'academy-kicker'),heading(title),p(objective));
+      const jump=make('div',null,'academy-chapter-links');
+      const destinations = [['Lesson','lesson'],['Bench lab','lab'],['Techniques','techniques']];
+      const lessonVideos=videos.filter(([chapter]) => chapter===i);
+      if (lessonVideos.length) destinations.push(['Video','video']);
+      const test=()=>quiz('ch-'+i,title,chapterQuestions(i),() => show('Textbook',true));
+      destinations.forEach(([label,section])=>jump.append(action(label,()=>{
+        const destination=lesson.querySelector('[data-section="'+section+'"]');
+        destination.focus({preventScroll:true});
+        destination.scrollIntoView({block:'start'});
+      })));
+      jump.append(action('Chapter test',test));
+      banner.append(jump);
+      lesson.replaceChildren(banner);
+
+      const section=(label,name,style)=>{
+        const item=make('section',null,style || 'academy-reader-section');
+        item.tabIndex=-1;
+        item.dataset.section=name;
+        item.append(make('h4',label));
+        return item;
+      };
+      const read=section(feature,'lesson','academy-reading');
+      [first,second,third].forEach((body,index)=>read.append(make('h5',readingHeads[index]),p(body)));
+      if (i===0) {
+        read.append(link('See the original wig and the reconstructed mesh foundation ↗','https://intarch.ac.uk/journal/issue42/6/3.cfm'),
+          link('Explore eighteenth-century wigmaking ↗','https://www.colonialwilliamsburg.org/events/wigmaker/'));
       }
+      lesson.append(read);
+
+      if (comparison) {
+        const [caption,secondColumn,thirdColumn,rows]=comparison;
+        const block=section(caption,'comparison');
+        const grid=make('div',null,'academy-table-scroll');
+        const table=make('table');
+        table.setAttribute('aria-label',caption);
+        const tr=make('tr');
+        ['Type or sign',secondColumn,thirdColumn].forEach(text=>{
+          const th=make('th',text);
+          th.scope='col';
+          tr.append(th);
+        });
+        table.createTHead().append(tr);
+        const body=table.createTBody();
+        rows.forEach(row=>{
+          const line=make('tr');
+          row.forEach((text,col)=>{
+            const cell=make(col===0?'th':'td',text);
+            if (col===0) cell.scope='row';
+            line.append(cell);
+          });
+          body.append(line);
+        });
+        grid.append(table);
+        block.append(grid);
+        lesson.append(block);
+      }
+      const lab=section('At the workbench','lab','academy-reader-section academy-bench');
+      const stepsList=make('ol');
+      steps.split('\n').forEach((step,index)=>{
+        const item=make('li');
+        const label=make('label');
+        const check=Object.assign(make('input'),{type:'checkbox',checked:!!state.bench[i]?.[index]});
+        check.onchange=()=>{
+          state.bench[i] ??= [];
+          state.bench[i][index]=check.checked;
+          save();
+        };
+        label.append(check,make('span',step));
+        item.append(label);
+        stepsList.append(item);
+      });
+      lab.append(stepsList,make('h5','How to assess your work'),p(standard),action('Open study notebook',() => show('Notebook',true)));
+      lesson.append(lab);
+
+      const techniques=section('Technique reference','techniques');
+      for (const [term, explanation, practice] of topics) {
+        const detail = make('details',null,'academy-topic');
+        detail.append(make('summary',term),p(explanation),make('p',practice,'academy-practice'));
+        techniques.append(detail);
+      }
+      lesson.append(techniques);
       const [situation,decision,,explanation] = caseStudy;
-      const example = make('section',null,'academy-card');
-      example.append(make('h4','In the studio'),p(situation),p(decision),p(explanation));
+      const example = section('Client case','case');
+      const answer=make('details',null,'academy-topic');
+      answer.append(make('summary','Reveal the studio decision'),p(decision),p(explanation));
+      example.append(p(situation),answer);
       lesson.append(example);
       if (sources.length) {
         const references = make('ul');
@@ -165,16 +315,22 @@ export function setupAcademy(db) {
           item.append(link('Reading '+(i+1)+' · '+new URL(url).hostname,url));
           references.append(item);
         });
-        lesson.append(make('h4','Further reading'),references);
+        const referencesSection=section('References','references');
+        referencesSection.append(references);
+        lesson.append(referencesSection);
       }
-      lesson.append(...videos.filter(([chapter]) => chapter === i).map(videoCard));
+      if (lessonVideos.length) {
+        const videoSection=section('Watch the technique','video');
+        videoSection.append(...lessonVideos.map(videoCard));
+        lesson.append(videoSection);
+      }
       const controls = make('div',null,'academy-actions');
       const mark = action(state.read.includes(i) ? 'Read ✓' : 'Mark chapter read',() => {
         if (!state.read.includes(i)) state.read.push(i);
         mark.textContent='Read ✓';
         save();
       });
-      controls.append(mark,action('Take 20-question test',() => quiz('ch-'+i,title,chapterQuestions(i),() => show('Textbook'))));
+      controls.append(mark,action('Take 20-question test',test));
       if (i > 0) controls.append(action('Previous chapter',() => open(i-1,true)));
       if (i < 29) controls.append(action('Next chapter',() => open(i+1,true)));
       lesson.append(controls);

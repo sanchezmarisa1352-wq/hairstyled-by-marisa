@@ -1,8 +1,9 @@
+import {lessons, comparisons, readingHeads} from './academy-lessons.js';
 import {manuscript, casebook} from './academy-textbook.js';
 
 export const chapters = manuscript.map(([text], index) => {
   const [title, ...lines] = text.trim().split('\n');
-  return {title, caseStudy:casebook[index], topics: lines.filter(line => !line.startsWith('Sources:')).map(line => line.split('|')),
+  return {title, reading:lessons[index], readingHeads:readingHeads[index], comparison:comparisons[index], caseStudy:casebook[index], topics: lines.filter(line => !line.startsWith('Sources:')).map(line => line.split('|')),
     sources: lines.find(line => line.startsWith('Sources:'))?.slice(9).split(' ') ?? []};
 });
 
