@@ -1,3 +1,5 @@
+import {setupColorAcademy} from './color-academy.js';
+import {setupColorConsult} from './color-consult.js';
 import {setupAcademy} from './academy.js';
 import {setupBusiness} from './business.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
@@ -9,6 +11,17 @@ const $ = id => document.getElementById(id);
 const message = value => { $('message').textContent = value; };
 const business = setupBusiness(db);
 const academy = setupAcademy(db);
+const colorAcademy = setupColorAcademy($('color-app'));
+const colorConsult = setupColorConsult(db,$('color-consult-app'));
+const classroomRoutes = {wig:['academy',academy],color:['color-academy',colorAcademy],consult:['color-consult',colorConsult]};
+const requestedClassroom = new URLSearchParams(location.search).get('classroom') ||
+  (location.hash === '#academy' ? 'wig' : '');
+const classroomName = Object.hasOwn(classroomRoutes,requestedClassroom) ? requestedClassroom : '';
+const classroom = classroomRoutes[classroomName];
+if (classroom) {
+  $('dash').dataset.classroom = classroom[0];
+  $(classroom[0]).hidden = false;
+}
 const month = new Date(localDay().slice(0,7) + '-01T12:00:00Z');
 const columns = 'id,client_name,contact,email,service,preferred_time,notes,status,starts_at,ends_at';
 let selected = '';
@@ -124,15 +137,15 @@ async function show(user) {
   $('login').hidden = data === true;
   $('dash').hidden = data !== true;
   if (data === true) {
-    academy.activate(user.id);
-    await Promise.all([load(), business.refresh()]);
+    if (classroom) classroom[1].activate(user.id);
+    else await Promise.all([load(), business.refresh()]);
   }
   else {
     ++loadVersion;
     rows = [];
     clearPrivateTools();
     business.clear();
-    academy.clear();
+    classroom?.[1].clear();
     $('requests').replaceChildren();
     $('calendar').replaceChildren();
     if (user) message(error ? 'Could not verify admin access.' : 'This account does not have admin access.');

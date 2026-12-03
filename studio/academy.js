@@ -1,3 +1,4 @@
+import {lessonReader, stopLessonReading} from './lesson-reader.js';
 import {chapters, units, unit, exams, chapterQuestions, examQuestions, videos, kits, practicals, clients} from './academy-materials.js';
 
 const make = (tag, value, className) => {
@@ -80,6 +81,7 @@ export function setupAcademy(db) {
   }
   function show(name, focus = false) {
     if (!account) return;
+    stopLessonReading();
     epoch++;
     photoCleanups.splice(0).forEach(clean => clean());
     panel.replaceChildren();
@@ -100,6 +102,7 @@ export function setupAcademy(db) {
     show('Classroom');
   }
   function clear() {
+    stopLessonReading();
     epoch++;
     photoCleanups.splice(0).forEach(clean => clean());
     account = null;
@@ -206,6 +209,7 @@ export function setupAcademy(db) {
     });
     select.onchange = () => open(Number(select.value),true);
     function open(i,focus) {
+      stopLessonReading();
       activeChapter = i;
       state.bookmark = i;
       select.value = String(i);
@@ -232,7 +236,7 @@ export function setupAcademy(db) {
         destination.scrollIntoView({block:'start'});
       })));
       jump.append(action('Chapter test',test));
-      banner.append(jump);
+      banner.append(lessonReader([title,objective,feature,...[first,second,third].flatMap((body,index)=>[readingHeads[index],body]),'At the workbench',...steps.split('\n'), 'How to assess your work',standard]),jump);
       lesson.replaceChildren(banner);
 
       const section=(label,name,style)=>{
@@ -351,6 +355,7 @@ export function setupAcademy(db) {
     });
   }
   function quiz(id,title,questions,exit) {
+    stopLessonReading();
     const answers = Array(questions.length).fill(null);
     let step = 0;
     function draw() {
