@@ -1,3 +1,4 @@
+import {setupAcademy} from './academy.js';
 import {setupBusiness} from './business.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 import {database, publishableKey, localDay, localTime, displayTime} from './client.js';
@@ -7,6 +8,7 @@ const db = createClient(database, publishableKey);
 const $ = id => document.getElementById(id);
 const message = value => { $('message').textContent = value; };
 const business = setupBusiness(db);
+const academy = setupAcademy(db);
 const month = new Date(localDay().slice(0,7) + '-01T12:00:00Z');
 const columns = 'id,client_name,contact,email,service,preferred_time,notes,status,starts_at,ends_at';
 let selected = '';
@@ -114,16 +116,23 @@ async function load() {
   rows = data.filter(row => !row.starts_at || localDay(new Date(row.starts_at)).startsWith(prefix));
   render();
 }
+let authViewVersion = 0;
 async function show(user) {
+  const version = ++authViewVersion;
   const {data,error} = user ? await db.rpc('studio_is_admin') : {data:false};
+  if (version !== authViewVersion) return false;
   $('login').hidden = data === true;
   $('dash').hidden = data !== true;
-  if (data) await Promise.all([load(), business.refresh()]);
+  if (data === true) {
+    academy.activate(user.id);
+    await Promise.all([load(), business.refresh()]);
+  }
   else {
     ++loadVersion;
     rows = [];
     clearPrivateTools();
     business.clear();
+    academy.clear();
     $('requests').replaceChildren();
     $('calendar').replaceChildren();
     if (user) message(error ? 'Could not verify admin access.' : 'This account does not have admin access.');

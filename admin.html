@@ -118,6 +118,7 @@ details[open] > summary { margin-bottom: 10px; }
   #account { order: 6; }
 }
 </style>
+<link rel="stylesheet" href="/studio/academy.css">
 </head>
 <body>
 <main>
@@ -151,12 +152,8 @@ details[open] > summary { margin-bottom: 10px; }
       <a href="#academy">My Academy</a>
     </nav>
     <section id="academy" class="panel business" aria-labelledby="academy-title">
-<div class="heading"><span class="eyebrow">Private learning studio</span><h2 id="academy-title">The Wig Academy</h2><p>Professional Wig Mastery • 30 chapters • independent education</p></div>
-<p id="academy-progress" role="status"></p><progress id="academy-bar" max="30" value="0" style="width:100%;accent-color:#f3a7cc"></progress>
-<div id="academy-courses"></div>
-<details><summary>Student kit &amp; Amazon supplies</summary><div id="academy-kit"></div></details>
-<details><summary>Study notebook</summary><label>Personal notes (saved on this device only)<textarea id="academy-notes" rows="6" style="width:100%;background:#170f18;color:#fff2f8"></textarea></label></details>
-<p style="margin-top:12px;color:var(--muted)">Starter edition: chapter outlines, practice prompts and video search links. Full exams, AI instructor, cloud progress and certificate are not yet available. Practice on mannequins; seek supervised assessment before client services.</p>
+<header class="academy-banner"><div><span class="eyebrow">Hairstyled by Marisa · Studio HQ</span><h2 id="academy-title">The Wig <em>Academy</em></h2><p>Professional Wig Mastery</p></div><div class="academy-meter"><p id="academy-progress" role="status"></p><progress id="academy-bar" max="30" value="0" aria-label="Textbook reading progress"></progress></div></header>
+<div id="academy-app"></div>
 </section>
     <section id="earnings" class="panel business" aria-labelledby="earnings-title">
       <div class="heading"><h2 id="earnings-title">Earnings</h2><p>35% on services, 10% on hair sales, plus the tips you keep. Totals are before taxes and deductions.</p></div>
@@ -240,6 +237,5 @@ details[open] > summary { margin-bottom: 10px; }
   <p id="message" role="status"></p>
 </main>
 <script type="module" src="/studio/admin.js"></script>
-<script type="module" src="/studio/academy.js"></script>
 </body>
 </html>
