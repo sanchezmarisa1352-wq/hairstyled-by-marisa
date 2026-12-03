@@ -207,9 +207,15 @@ export function setupColorAcademy(root) {
       if (!visible.length) grid.append(p('No matching recipe. Try another shade or color family.'));
       for (const recipe of visible) {
         const {id,title,type,canvas,bowls,notes,url}=recipe;
-        const card=el('details',null,'color-card color-recipe');
+        const card=el('details',null,'color-card color-recipe color-recipe-photo');
         const top=el('summary');
-        top.append(el('span',type,'color-label'),el('strong',title));
+        const photoPath='/studio/hair-bible/'+id+'.webp';
+        const image=Object.assign(el('img'),{
+          src:photoPath,alt:'',width:400,height:400,loading:'lazy',decoding:'async'
+        });
+        const label=el('span',null,'color-recipe-label');
+        label.append(el('span',type,'color-label'),el('strong',title));
+        top.append(image,label);
         const saveButton=button(state.bookmarks.includes(id)?'Saved ✓':'Save recipe',()=>{
           const has=state.bookmarks.includes(id);
           state.bookmarks=has?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];
@@ -224,7 +230,7 @@ export function setupColorAcademy(root) {
           section.append(el('h4',zone),p(formula),el('small',rule.line+' · '+rule.partner+' · Color to activator 1:'+rule.mix));
           card.append(section);
         });
-        card.append(p(notes),anchor('Recipe or swatch source ↗',url),saveButton);
+        card.append(p(notes),anchor('View inspiration photo ↗',photoPath),anchor('Recipe or swatch source ↗',url),saveButton);
         grid.append(card);
       }
     }
@@ -256,7 +262,7 @@ export function setupColorAcademy(root) {
       save();form.reset();showOwn();
     };
     own.append(el('h4','My tested formulas'),p('This log saves in this browser. Leave client names out.'),form,log);
-    view.append(heading('Marisa’s Hair Bible','Look up a result by canvas, zone and line. Save the formulas you’ve tested behind the chair.'),
+    view.append(heading('Marisa’s Hair Bible','Browse by look, starting canvas or color line. The photos are visual inspiration. Use a strand test to confirm your result.'),
       filters,grid,own,el('h4','Reference libraries'),sourceLink('lookbook'),p(' '),sourceLink('tonerBible'));
     render();showOwn();
   }

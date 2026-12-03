@@ -141,3 +141,28 @@
   width:auto;min-width:64px;min-height:44px;margin:0;padding:5px 7px;
 }
 .lesson-reader [role=status] {min-width:4em;}
+
+.color-recipe-photo > summary {
+  display:grid;
+  grid-template-columns:clamp(78px,22vw,110px) minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  min-width:0;
+  padding:0;
+  list-style:none;
+}
+.color-recipe-photo > summary::-webkit-details-marker {display:none;}
+.color-recipe-photo > summary::after {content:'+';color:var(--rose);font-size:1.25rem;}
+.color-recipe-photo[open] > summary::after {content:'−';}
+.color-recipe-photo[open] > summary {margin-bottom:16px;}
+.color-recipe-photo img {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  display:block;
+  object-fit:cover;
+  background:#372239;
+  border-radius:9px;
+}
+.color-recipe-label .color-label {display:block;line-height:1.35;}
+.color-recipe-photo summary strong {font-size:clamp(1.13rem,3.9vw,1.45rem);}
